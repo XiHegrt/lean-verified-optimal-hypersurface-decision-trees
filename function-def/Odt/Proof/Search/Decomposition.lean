@@ -25,7 +25,7 @@ theorem decomposition (h : odt A score k = some t) {u : DataTree n d Unit}
 theorem Generated.exists_odt (h : Generated A k t) (s : DataTree n d Unit → β) :
     ∃ u, odt A s k = some u := by
   obtain ⟨rs, hrs, ht⟩ := h
-  obtain ⟨xs, hp, hi⟩ := List.mem_filterMap.mp ht
-  exact (odt_returns_iff A s k).mpr ⟨rs, hrs, xs, List.mem_permutations'.mp hp, t, hi⟩
+  obtain ⟨xs, hp, hi⟩ := mem_genDTs.mp ht
+  exact (odt_returns_iff A s k).mpr ⟨rs, hrs, xs, hp, t, hi⟩
 
 end Odt

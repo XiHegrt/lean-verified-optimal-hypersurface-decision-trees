@@ -1,4 +1,5 @@
 import Odt.Solver.Odt
+import Odt.Proof.Search.Generation
 
 namespace Odt
 
@@ -11,7 +12,8 @@ theorem odt_returns_iff (k : ℕ) :
         ∃ t, insertAll A order = some t := by
   have some_iff (o : Option (DataTree n d Unit)) : (∃ t, o = some t) ↔ o ≠ none := by
     cases o <;> simp
-  simp only [some_iff, odt, sodt, genDTs, ne_eq, List.argmin_eq_none,
+  simp only [some_iff, odt, sodt, ne_eq, List.argmin_eq_none, genDTs_eq_nil_iff,
+    genDTsPerm,
     List.filterMap_eq_nil_iff, List.mem_permutations', not_forall, exists_prop]
 
 /-- The witness may list rules in the desired insertion order, regardless of enumeration order. -/
@@ -24,7 +26,7 @@ theorem odt_returns_of_order {k : ℕ} {order : List (DataRule n d)} {t : DataTr
   exact (odt_returns_iff A score k).mpr ⟨rs, hrs, order, hp, t, hsuccess⟩
 
 theorem odt_zero : odt A score 0 = some (.leaf ()) := by
-  simp [odt, nestedCombs, kcombs, sodt, genDTs, List.permutations', insertAll]
+  simp [odt, nestedCombs, kcombs, sodt]
 
 theorem odt_one (hd : d ≤ n) :
     ∃ t, odt A score 1 = some t := by

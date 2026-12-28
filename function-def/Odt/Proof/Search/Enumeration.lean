@@ -1,5 +1,5 @@
 import Odt.Combinations.NestedCombs
-import Odt.Tree.GenDTs
+import Odt.Proof.Search.Generation
 import Odt.Spec.OdtSpec
 
 namespace Odt
@@ -22,6 +22,10 @@ def Compatible (A : Ancestry n d) : DataTree n d Unit → Prop
 
 def Generated (A : Ancestry n d) (k : ℕ) (t : DataTree n d Unit) : Prop :=
   ∃ rs ∈ nestedCombs n d k, t ∈ genDTs A rs
+
+theorem genDTs_perm_of_mem_nestedCombs {rs : List (DataRule n d)}
+    (h : rs ∈ nestedCombs n d k) : (genDTs A rs).Perm (genDTsPerm A rs) :=
+  genDTs_perm (distinct_rules h)
 
 /-- A repeated rule would be its own descendant or occur on both sides of a split. -/
 theorem Compatible.nodup {t : DataTree n d Unit} (h : Compatible A t)
@@ -67,7 +71,7 @@ theorem insert_preorder {t : DataTree n d Unit} (h : Compatible A t) :
 theorem configuration_complete {A : Ancestry n d} {rs : List (DataRule n d)}
     {t : DataTree n d Unit} (h : Compatible A t) (hp : t.preorder.Perm rs) :
     t ∈ genDTs A rs :=
-  List.mem_filterMap.mpr ⟨_, List.mem_permutations'.mpr hp, insert_preorder h⟩
+  mem_genDTs.mpr ⟨_, hp, insert_preorder h⟩
 
 theorem enumeration {t : DataTree n d Unit} (h : Compatible A t)
     (hd : t.preorder.Nodup) (hk : t.size = k) : Generated A k t := by
@@ -90,7 +94,7 @@ private theorem update_size {r : DataRule n d} {t u : DataTree n d Unit}
 
 theorem Generated.size_eq {t : DataTree n d Unit} (h : Generated A k t) : t.size = k := by
   obtain ⟨rs, hrs, ht⟩ := h
-  obtain ⟨xs, hp, hi⟩ := List.mem_filterMap.mp ht
+  obtain ⟨xs, hp, hi⟩ := mem_genDTs.mp ht
   have aux (l : List (DataRule n d)) (u : DataTree n d Unit)
       (he : l.foldlM (fun x r ↦ update A r x) u = some t) : t.size = u.size + l.length := by
     induction l generalizing u with
@@ -102,7 +106,7 @@ theorem Generated.size_eq {t : DataTree n d Unit} (h : Generated A k t) : t.size
       | some v =>
         rw [hu] at he
         rw [ih v he, update_size hu, List.length_cons]; omega
-  simpa [Tree.size, (List.mem_permutations'.mp hp).length_eq, (mem_nestedCombs.mp hrs).2]
+  simpa [Tree.size, hp.length_eq, (mem_nestedCombs.mp hrs).2]
     using aux xs (.leaf ()) hi
 
 end Odt

@@ -162,6 +162,27 @@ $$
 =\binom{\mathcal H_D}{K},\qquad
 |\mathcal C_K|=\binom{\binom ND}{K}.
 $$
+The solver calls [`genDTs`](../Tree/GenDTs.lean). The empty configuration gives
+one leaf. For a nonempty configuration, [`genDTs_eq`](Search/Generation.lean)
+proves the paper's recursive equation with the fixed training data suppressed
+$$
+\mathit{genDTs}(\mathit{rs})=
+\operatorname{concat}\left[
+\mathit{updates}_{\boldsymbol A}(r,\mathit{rs}\setminus r)
+\mid (r,\mathit{rs}\setminus r)\leftarrow\mathit{candidates}(\mathit{rs})
+\right].
+$$
+Each block inserts $r$ **last** into all trees generated from the remaining
+rules and drops failed insertions. Leaves carry `Unit` until scoring.
+
+[`mem_genDTs_iff_perm` and `mem_genDTs`](Search/Generation.lean) identify
+membership with successful insertion along some permutation, for any rule list.
+The key step splits an order into a prefix and its final rule.
+[`genDTs_perm_of_mem_nestedCombs`](Search/Enumeration.lean) also proves that
+`genDTs` and `genDTsPerm` give the same multiplicity for each tree in every
+enumerated configuration. Their list orders can differ. The first tied tree
+may therefore change, while the minimum score is preserved.
+
 For each $\mathit{rs}\in\mathcal C_K$, every compatible candidate using precisely
 those rules once occurs in $\mathit{genDTs}(\mathit{rs})$, the paper's abbreviation
 for $\mathit{genDTs}_{\mathrm{vec}}(\mathit{xs},\mathit{rs})$.

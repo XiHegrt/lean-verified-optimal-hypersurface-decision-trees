@@ -43,7 +43,11 @@ In the [specification](function-def/Odt/Spec/OdtSpec.lean), `objective` already 
 | $\mathcal H_D$ | `genSplits n d` | Enumerates all defining-point sets. |
 | $\mathit{nestedCombs}_{K,D}(\mathit{xs})=\mathcal C_K$ | `nestedCombs n d k` | Enumerates configurations, each represented by `rs : List (DataRule n d)`. |
 | $\mathit{update}_{\boldsymbol A}$ | `update A r t` | Inserts a rule, returning `none` on failure. |
-| $\mathit{genDTs}_{\mathrm{vec}}$ | `genDTs A rs` | Currently tries each permutation with `insertAll A order`. |
+| $\mathit{candidates}(\mathit{rs})$ | `candidates rs` | Pairs each possible last rule $r$ with $\mathit{rs}\setminus r$, preserving list order. |
+| $\mathit{updates}_{\boldsymbol A}(r,\mathit{rs},\mathit{xs})$ | `updates A r (genDTs A rs)` | Inserts $r$ into each smaller candidate. `filterMap` implements $\mathit{catMaybes}$ after insertion. |
+| Auxiliary recursion | `genDTsAux A k rs` | Implements the recursion on the remaining length $k$. Each recursive call removes one rule. |
+| $\mathit{genDTs}_{\mathrm{vec}}(\mathit{xs},\mathit{rs})$ | `genDTs A rs` | Starts with $k=\mathrm{length}(\mathit{rs})$. Concatenates results grouped by the last insertion. Leaves carry `Unit` during generation. |
+| Auxiliary enumeration by insertion order | `genDTsPerm A rs` | Tries all permutations with `insertAll`. `genDTs_perm` proves matching multiplicities for configurations with distinct rules. |
 | Insertion order | `insertAll A order` | Inserts rules in order starting from a single leaf; returns `none` if any insertion fails. |
 | $S(\hat T)$ | `score cost xs H t` | Minimum natural-number cost of a reachable prediction vector; the nonempty class type may be infinite. Use `cost := predictionLoss01 xs` for 0–1 scoring. |
 | $\mathit{sodt}_{\mathrm{vec},F}$ | `sodt A score rs` | Selects a minimum-score candidate in one configuration. `score : DataTree n d Unit → β` supports any linearly ordered `β`. |

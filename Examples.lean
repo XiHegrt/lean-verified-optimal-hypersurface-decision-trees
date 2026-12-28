@@ -66,3 +66,17 @@ example {X : Type} {d : ℕ} (φ : X → Fin d → ℝ) (x : X) (r : AffineRule 
     (h : r.eval (φ x) = 0) :
     testPredict x (pullback φ (.node (.leaf true) r (.leaf false))) = true := by
   simp [predict, h]
+
+-- With equal scores, the paper tries a as the last insertion first, so b is the root.
+example :
+    let a : DataRule 3 2 := ⟨{0, 1}, by decide⟩
+    let b : DataRule 3 2 := ⟨{0, 2}, by decide⟩
+    sodt allowed (fun _ ↦ 0) [a, b] = insertAll allowed [b, a] ∧
+      (genDTsPerm allowed [a, b]).argmin (fun _ ↦ 0) = insertAll allowed [a, b] ∧
+      insertAll allowed [b, a] ≠ insertAll allowed [a, b] := by decide
+
+-- A failed insertion eliminates every order of the two incompatible rules.
+example :
+    let a : DataRule 3 2 := ⟨{0, 1}, by decide⟩
+    let b : DataRule 3 2 := ⟨{0, 2}, by decide⟩
+    genDTs blocked [a, b] = [] := by decide
